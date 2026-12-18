@@ -4,7 +4,7 @@ An interactive, browser-based 3D motorsport design and engineering showcase for 
 
 ## Live Demo
 
-**[Launch the Visualizer](https://anuragdewangan48-gif.github.io/f1-hypercar-3d-showcase/index.html)**
+**[Launch the Visualizer](https://anuragdewangan48-gif.github.io/f1-hypercar-3d-showcase/)**
 
 > Opens `index.html`, which links directly into the interactive 3D studio experience[cite: 2, 3].
 
