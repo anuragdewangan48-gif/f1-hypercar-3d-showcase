@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<title>Mid-engine hypercar engineering showcase</title>
+<meta name="theme-color" content="#07080a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307080a'/%3E%3Cpath d='M5 21l5-7h9l8 4v3H5z' fill='%23e10a1f'/%3E%3C/svg%3E">
+<title>3D Experience | Hypercar Engineering Visualizer</title>
 <meta name="claude:search" content="Interactive 3D WebGL engineering explorer for a concept mid-engine hybrid hypercar on a studio race track. Rotate the model, switch between solid and polished, transparent shell and floating exploded views, toggle active aero, wind tunnel streamlines, wheel spin, speed streaks, track markings and floor reflections, and click any of twelve components to inspect materials and metrics.">
 <style>
 /* Phase 2 HUD. Zones, fixed for every viewport:
@@ -433,6 +434,133 @@ body.pov .dock,body.pov .lab,body.pov .dim,body.pov #lead,body.pov .tip,body.pov
 .dk[data-snd][aria-pressed="false"]{color:var(--crimson)}
 @media (max-width:700px){.dtab{padding:0 7px;gap:0;font-size:.75rem}.dtab .ico{display:none}.ch input{width:44px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ===== Phase 7: unified with index.html (Hypercar Engineering Visualizer) =====
+   HUD-only restyle. Scene tokens read by Three.js (--bg --silver --carbon --cyan --crimson --gold --hv --ti --led
+   --tire --line --line-strong --focus) are NOT redefined at :root. The HUD accent is remapped to the landing red
+   on the HUD layers only, so the 3D scene keeps its own colours and no script changes are needed. */
+:root{
+  --red:#e10a1f;--red-hot:#ff3b4a;--red-deep:#8e0713;--steel:#8d939e;--white:#f3f4f6;--graphite:#101216;
+  --l1:rgba(255,255,255,.09);--l2:rgba(255,255,255,.16);
+  --display:"Bahnschrift","DIN Alternate","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --font:"Inter","Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;
+  --ease-l:cubic-bezier(.2,.7,.2,1);
+  --muted:#8d939e;--edge:var(--l1);--hair:var(--l2);--well:rgba(255,255,255,.03);--glass:rgba(255,255,255,.05);
+  --raised:rgba(10,11,14,.94);--scrim:rgba(8,9,11,.82);
+  --shadow:0 18px 40px -16px rgba(0,0,0,.7),0 2px 6px -2px rgba(0,0,0,.4);
+}
+.hud-layer,.cp,.stage{--cyan:#ff3b4a;--cyan-tint:rgba(225,10,31,.15);--cyan-hair:rgba(255,59,74,.55);--cyan-glow:rgba(225,10,31,.4)}
+::selection{background:rgba(225,10,31,.4);color:#fff}
+:focus-visible{outline:2px solid var(--red-hot);outline-offset:3px;border-radius:4px}
+body{caret-color:var(--red-hot)}
+
+/* viewport: landing-style red floor glow over the scene, same vignette */
+.stage::before{background:radial-gradient(70% 38% at 50% 104%,rgba(225,10,31,.15),transparent 70%),radial-gradient(135% 105% at 50% 56%,transparent 52%,rgba(3,5,10,.58) 100%)}
+.brk{border-color:rgba(255,59,74,.5)}
+
+/* panels: landing card (graphite sheen, hairline border, 6px radius, chamfered corner) */
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.012)),var(--raised);border-color:var(--l1);border-radius:6px}
+.tree{border-radius:6px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%)}
+.inspector{border-radius:6px;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}
+.cdock-in{border-radius:6px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+.tele-in{border-radius:6px}
+
+/* header: landing nav treatment, brand lockup, red hairline */
+.top{background:linear-gradient(rgba(8,9,11,.94),rgba(8,9,11,.8));border-bottom-color:var(--l1)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,59,74,.6) 30%,rgba(255,59,74,.6) 70%,transparent)}
+a.brand{text-decoration:none;color:var(--white);border-radius:6px}
+.mark{width:34px;height:34px;border:0;background:none;border-radius:0}
+.mark svg{width:34px;height:34px;stroke:none;fill:none}
+h1{font-family:var(--display);font-size:.95rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;line-height:1;color:var(--white)}
+.sub{display:block;margin:5px 0 0;font:500 .6rem/1 var(--font);letter-spacing:.3em;text-transform:uppercase;color:var(--steel)}
+@media (min-width:1101px) and (max-width:1260px){.sub{display:none}}
+.pills{border-radius:4px;border-color:var(--l1);background:rgba(255,255,255,.03)}
+.pills::before{border-radius:3px;background:linear-gradient(90deg,rgba(225,10,31,.2),rgba(255,255,255,.03));box-shadow:inset 0 -2px 0 var(--red-hot),inset 0 0 0 1px rgba(255,59,74,.35)}
+.pill{border-radius:3px;padding:0 10px;font-size:.64rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--steel)}
+.pill:hover{color:var(--white)}
+.dock{border-radius:4px;border-color:var(--l1)}
+.dk,.ic{border-radius:4px}
+#tgH .t{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+
+/* buttons: landing ghost button; pressed = landing selected-tab (red tint + red border) */
+.hb{min-height:32px;padding:0 11px;border-radius:4px;border-color:var(--l1);background:rgba(255,255,255,.03);font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.hb:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3)}
+.bg .hb,.rx .bg .hb{border-color:transparent;background:transparent}
+.bg .hb:hover{background:rgba(255,255,255,.07)}
+.hb[aria-pressed="true"],.bg .hb[aria-pressed="true"]{background:linear-gradient(90deg,rgba(225,10,31,.2),rgba(255,255,255,.035));border-color:rgba(255,59,74,.6);color:var(--white);box-shadow:none}
+.hb[data-t][aria-pressed="true"]::before,.hb.snd[aria-pressed="true"]::before{box-shadow:0 0 0 3px rgba(225,10,31,.22)}
+.hb[data-t="brake"][aria-pressed="true"]::before{box-shadow:0 0 0 3px rgba(255,59,92,.22)}
+.hb[aria-pressed="true"] kbd{border-color:rgba(255,59,74,.55)}
+.hb kbd{border-radius:3px;border-color:var(--l2)}
+.hb[data-snd][aria-pressed="false"]{color:var(--red-hot);border-color:rgba(255,59,74,.5)}
+.hb.cta{min-height:40px;border:0;color:#fff;letter-spacing:.16em;background:linear-gradient(180deg,var(--red-hot),var(--red) 55%,var(--red-deep));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.hb.cta:hover{filter:drop-shadow(0 8px 20px rgba(225,10,31,.45));transform:translateY(-1px)}
+.hb.cta[aria-pressed="true"]{background:rgba(225,10,31,.18);box-shadow:inset 0 0 0 1px var(--red-hot)}
+
+/* tabs and segmented controls */
+.tabs,.dtabs,.bg,.ch{border-radius:4px;border-color:var(--l1);background:rgba(255,255,255,.03)}
+.tabs::before,.dtabs::before{border-radius:3px;background:linear-gradient(90deg,rgba(225,10,31,.2),rgba(255,255,255,.03));box-shadow:inset 0 -2px 0 var(--red-hot),inset 0 0 0 1px rgba(255,59,74,.35)}
+.tabs .hb{border-radius:3px;font-size:.72rem;font-weight:600;letter-spacing:.02em;text-transform:none;white-space:nowrap}
+.dtab{border-radius:3px;font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.rl{font-size:.62rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.row{grid-template-columns:88px auto}
+
+/* component tree */
+.ph h2{font-family:var(--display);font-size:.9rem;letter-spacing:.14em;text-transform:uppercase;color:var(--white)}
+.ph span{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase}
+.search{border-radius:4px;border-color:var(--l1)}
+.search:focus{border-color:var(--red-hot)}
+.grp{font-size:.64rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;border-radius:4px}
+.node{margin-bottom:4px;border-radius:4px;border-color:var(--l1);background:rgba(255,255,255,.02)}
+.node:hover{background:rgba(255,255,255,.055);border-color:var(--l2);transform:translateX(3px)}
+.node[aria-current="true"]{background:linear-gradient(90deg,rgba(225,10,31,.18),rgba(255,255,255,.03));border-color:rgba(255,59,74,.6);transform:none}
+.node .n{width:3.7em;white-space:nowrap;color:var(--steel);font-weight:600;letter-spacing:.02em}
+/* dimmed (filtered-out) parts: .dim is also the dimension-label class, so reset its absolute positioning here */
+.node.dim{position:static;z-index:auto;pointer-events:auto;white-space:normal;padding:5px 10px;font-size:.8125rem;border:1px solid var(--l1);border-radius:4px;background:rgba(255,255,255,.02);transform:none}
+.legend dt{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--white)}
+
+/* inspector */
+.ih h2{font-family:var(--display);font-size:1.05rem;font-weight:700;letter-spacing:.04em;line-height:1.1;text-transform:uppercase;color:var(--white)}
+.meta{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase}
+.ib h3{display:flex;align-items:center;gap:10px;font-size:.66rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--steel)}
+.ib h3::before{content:"";flex:none;width:18px;height:2px;background:var(--red)}
+.chip{border-radius:4px;border-color:var(--l1)}
+button.chip:hover{border-color:rgba(255,59,74,.55);background:rgba(225,10,31,.1)}
+.rows td{border-bottom-color:var(--l1)}
+.sw{border-color:var(--l2)}
+
+/* telemetry strip */
+.tz{font-size:.62rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.tm span{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.tm b{font-family:var(--display);font-size:1rem;letter-spacing:.02em}
+.tm + .tm{border-left-color:var(--l1)}
+.tm.hl{background:rgba(225,10,31,.12);box-shadow:inset 0 0 0 1px rgba(255,59,74,.5)}
+
+/* callouts and tooltips */
+.lab{border-radius:4px;box-shadow:0 8px 18px -10px rgba(225,10,31,.7)}
+.dim,.tip{border-radius:4px}
+[data-tip]::after{border-radius:4px;font-weight:600}
+
+/* cockpit HUD */
+.cp-card,.cp-z{border-radius:6px;border-color:var(--l1);background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.012)),rgba(9,10,13,.93)}
+.cp-h2{font-size:.62rem;letter-spacing:.22em}
+.cp-spd b,.cp-gear,.cp-mini b,.cp-nav b{font-family:var(--display)}
+.cp-gear{border-radius:4px;border-color:rgba(255,59,74,.6)}
+.cp-rpm{background:linear-gradient(90deg,var(--silver) 0 52%,#F5B63A 52% 78%,var(--red-hot) 78%)}
+.cp-mini{border-radius:4px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.012)),var(--raised);border-color:var(--l1)}
+.cp-hv{border-radius:4px}
+.cp-frame i{border-color:rgba(255,59,74,.55)}
+.cp-acts .hb{background:var(--raised)}
+
+.cp-cluster{background:none;border:0;border-radius:0}
+/* narrow screens: keep the existing sheet layout, restyle only */
+@media (max-width:1100px){
+  .tree,.cdock-in{clip-path:none}
+  .inspector{clip-path:none;border-radius:12px 12px 0 0}
+  .row{grid-template-columns:1fr}
+  .hb,.dtab,.pill{min-height:40px}
+  .hb.cta{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -450,13 +578,13 @@ body.pov .dock,body.pov .lab,body.pov .dim,body.pov #lead,body.pov .tip,body.pov
 
 <div class="hud-layer">
   <header class="top">
-    <div class="brand">
-      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1.5 15.5h2.2M9 15.5h6M20.3 15.5h2.2v-2.2l-3.6-1.6-4.6-2.6c-1.4-.7-3.4-.8-5.2-.2L4.4 11l-2.9 1v3.5"/><circle cx="6.3" cy="15.5" r="2.4"/><circle cx="17.7" cy="15.5" r="2.4"/></svg></span>
+    <a class="brand" href="./index.html" aria-label="Hypercar Engineering Visualizer, back to the overview">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 34 34"><rect x=".75" y=".75" width="32.5" height="32.5" rx="8" fill="#0c0d11" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/><path d="M6 22l6-8h10l7 4v4z" fill="#e10a1f"/><circle cx="12" cy="23" r="3" fill="#0c0d11" stroke="#c8cdd5" stroke-width="1.4"/><circle cx="25" cy="23" r="3" fill="#0c0d11" stroke="#c8cdd5" stroke-width="1.4"/></svg></span>
       <div class="bt">
-        <h1>Mid-engine hypercar engineering showcase</h1>
-        <p class="sub">Orbit the model, then select a part to open its design spec.</p>
+        <h1>Hypercar</h1>
+        <p class="sub">Engineering Visualizer</p>
       </div>
-    </div>
+    </a>
     <div class="pills" id="pills" role="group" aria-label="Layer filter"></div>
     <span class="sp" aria-hidden="true"></span>
   </header>
